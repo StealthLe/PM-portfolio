@@ -49,4 +49,3 @@ cases/
 tools/
   md2pdf.mjs            генератор PM-рамок из Markdown (npm install → npm run build)
 ```
-
