@@ -35,6 +35,17 @@ function parseMarkdown(src) {
   let title = '';
   let inMeta = true;
   let i = 0;
+  const front = {};
+
+  if (lines[0] && lines[0].trim() === '---') {
+    i = 1;
+    while (i < lines.length && lines[i].trim() !== '---') {
+      const fm = lines[i].match(/^([A-Za-zА-Яа-я0-9_-]+)\s*:\s*(.*)$/);
+      if (fm) front[fm[1]] = fm[2];
+      i++;
+    }
+    i++;
+  }
 
   while (i < lines.length) {
     const line = lines[i].trim();
@@ -47,6 +58,11 @@ function parseMarkdown(src) {
 
     if (line.startsWith('## ')) { inMeta = false; blocks.push({ type: 'h2', text: line.slice(3).trim() }); i++; continue; }
     if (line.startsWith('### ')) { blocks.push({ type: 'h3', text: line.slice(4).trim() }); i++; continue; }
+
+    if (line === '<!-- pagebreak -->') { blocks.push({ type: 'pagebreak' }); i++; continue; }
+
+    const imgMatch = line.match(/^!\[(.*?)\]\((.*?)\)$/);
+    if (imgMatch) { blocks.push({ type: 'image', alt: imgMatch[1], path: imgMatch[2] }); i++; continue; }
 
     if (line.startsWith('> ')) {
       const parts = [];
@@ -88,7 +104,7 @@ function parseMarkdown(src) {
     }
     blocks.push({ type: 'p', text: parts.join(' ') });
   }
-  return { title, meta, blocks };
+  return { title, meta, blocks, front };
 }
 
 // ---------- PDF ----------
@@ -110,7 +126,7 @@ const T_PADX = 5;
 const T_PADY = 4.6;
 
 export function mdToPdf(mdPath, pdfPath, opts = {}) {
-  const { title, meta, blocks } = parseMarkdown(fs.readFileSync(mdPath, 'utf8'));
+  const { title, meta, blocks, front } = parseMarkdown(fs.readFileSync(mdPath, 'utf8'));
   const doc = new PDFDocument({
     size: 'A4',
     margins: { left: M.l, right: M.r, top: 0, bottom: 44 },
@@ -191,11 +207,13 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     doc.rect(0, 0, PAGE.w, 104).fill(C.navy);
     doc.rect(0, 104, PAGE.w, 3).fill(C.blue);
     doc.font('bold').fontSize(7.4).fillColor('#9DB4D6');
-    doc.text('PM FRAMEWORK', M.l, 30, { lineBreak: false });
-    doc.font('bold').fontSize(21).fillColor(C.white);
-    doc.text(title, M.l, 48, { lineBreak: false });
+    doc.text(front.kicker || 'PM FRAMEWORK', M.l, 30, { lineBreak: false });
+    let ts = 21;
+    while (ts > 13.5 && widthOf(title, ts, true) > CW) ts -= 0.5;
+    doc.font('bold').fontSize(ts).fillColor(C.white);
+    doc.text(title, M.l, 48 + (21 - ts) * 0.4, { lineBreak: false });
     doc.font('regular').fontSize(8.4).fillColor('#C9D6E8');
-    doc.text(opts.subtitle || 'PM-слой поверх фактов кейса', M.l, 78, { lineBreak: false });
+    doc.text(front.subtitle || opts.subtitle || 'PM-слой поверх фактов кейса', M.l, 78, { lineBreak: false });
     y = 124;
 
     const keyW = 92;
@@ -309,7 +327,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
 
   // ---------- блоки ----------
   function drawH2(text) {
-    const m = text.match(/^(\d{2})\s*·\s*(.+)$/);
+    const m = text.match(/^(\d{2})\s*·\s*(.+)$/) || text.match(/^(\d+)\.\s+(.+)$/);
     const num = m ? m[1] : '';
     const titleText = m ? m[2] : text;
     ensure(34);
@@ -376,6 +394,37 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     y += pad + 8;
   }
 
+  function drawPageBreak() {
+    newPage();
+  }
+
+  function drawImage(alt, imagePath) {
+    const abs = path.resolve(path.dirname(mdPath), imagePath);
+    const img = doc.openImage(abs);
+    const ratio = img.width / img.height;
+    const maxH = BOTTOM - y - 30;
+    let w = CW, h = w / ratio;
+    if (h > maxH) { h = maxH; w = h * ratio; }
+    ensure(h + (alt ? 24 : 12));
+    doc.image(img, M.l + (CW - w) / 2, y, { width: w, height: h });
+    y += h + 6;
+    if (alt) {
+      const lines = wrap(parseInline(alt), CW, 7.6);
+      for (const line of lines) {
+        let tw = 0;
+        line.forEach(r => { tw += widthOf(r.text, 7.6, r.bold); });
+        let xx = M.l + (CW - tw) / 2;
+        for (const run of line) {
+          doc.font(run.bold ? 'bold' : 'regular').fontSize(7.6).fillColor(C.muted);
+          doc.text(run.text, xx, y, { lineBreak: false });
+          xx += widthOf(run.text, 7.6, run.bold);
+        }
+        y += 10;
+      }
+    }
+    y += 10;
+  }
+
   function drawHr() {
     ensure(12);
     y += 4;
@@ -408,6 +457,8 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
       case 'ol': drawOL(block.items); break;
       case 'quote': drawQuote(block.text); break;
       case 'table': drawTable(block.rows); break;
+      case 'image': drawImage(block.alt, block.path); break;
+      case 'pagebreak': drawPageBreak(); break;
       case 'hr': drawHr(); break;
     }
   }

@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Генерация PDF для PM-рамок портфолио",
   "scripts": {
-    "build": "node md2pdf.mjs ../cases/k1-operating-model/K1_pm_framework.md ../cases/k1-operating-model/K1_pm_framework.pdf && node md2pdf.mjs ../cases/k3-client-flow/K3_pm_framework.md ../cases/k3-client-flow/K3_pm_framework.pdf"
+    "build": "node md2pdf.mjs ../cases/k1-operating-model/K1_pm_framework.md ../cases/k1-operating-model/K1_pm_framework.pdf && node md2pdf.mjs ../cases/k3-client-flow/K3_pm_framework.md ../cases/k3-client-flow/K3_pm_framework.pdf",
+    "build:k3-case": "node md2pdf.mjs ../cases/k3-client-flow/K3_case.md \"../cases/k3-client-flow/Case01_Клиентопоток.pdf\""
   },
   "dependencies": {
     "dejavu-fonts-ttf": "^2.37.3",

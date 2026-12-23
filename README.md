@@ -5,7 +5,7 @@
 | Кейс | Тема | PM Focus Area | Артефакты |
 |---|---|---|---|
 | [К1 · Реинжиниринг операционной модели отделения](cases/k1-operating-model/) | процессы · операционная модель · KPI · качество | Operational Excellence & Cost Optimization | 1-стр. PDF · пакет A1–A6 · PM-рамка |
-| [К3 · Клиентопоток AS-IS → TO-BE](cases/k3-client-flow/) | BPMN · замеры · сценарный эффект | Process Reengineering & CX Improvement | Case01 PDF, 6 стр. · PM-рамка |
+| [К3 · Клиентопоток AS-IS → TO-BE](cases/k3-client-flow/) | BPMN · замеры · сценарный эффект | Process Reengineering & CX Improvement | Case01 PDF, 6 стр. · BPMN-схемы локально · PM-рамка |
 
 ## PM-рамка
 
@@ -32,7 +32,7 @@ PM-рамка — управленческий слой поверх факто�
 ```
 cases/
   k1-operating-model/   K1_case.pdf · K1_case.md · K1_artifacts.pdf (A1–A6) · K1_pm_framework.md/.pdf
-  k3-client-flow/       Case01_Клиентопоток.pdf · K3_pm_framework.md/.pdf
+  k3-client-flow/       Case01_Клиентопоток.pdf · K3_case.md · appendix_A/B/C (BPMN, дашборд) · K3_pm_framework.md/.pdf
 tools/
   md2pdf.mjs            генератор PM-рамок из Markdown (npm install → npm run build)
 ```
