@@ -1,0 +1,13 @@
+{
+  "name": "pm-portfolio-tools",
+  "private": true,
+  "type": "module",
+  "description": "Генерация PDF для PM-рамок портфолио",
+  "scripts": {
+    "build": "node md2pdf.mjs ../cases/k1-operating-model/K1_pm_framework.md ../cases/k1-operating-model/K1_pm_framework.pdf && node md2pdf.mjs ../cases/k3-client-flow/K3_pm_framework.md ../cases/k3-client-flow/K3_pm_framework.pdf"
+  },
+  "dependencies": {
+    "dejavu-fonts-ttf": "^2.37.3",
+    "pdfkit": "^0.17.1"
+  }
+}
