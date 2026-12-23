@@ -156,7 +156,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
 
   function widthOf(text, size, bold) {
     doc.font(bold ? 'bold' : 'regular').fontSize(size);
-    return doc.widthOfString(text);
+    return doc.widthOfString(text, { features: ['kern'] });
   }
 
   function wrap(runs, maxWidth, size = BODY) {
@@ -196,7 +196,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
       let xx = x;
       for (const run of line) {
         doc.font(run.bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
-        doc.text(run.text, xx, yy, { lineBreak: false });
+        doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
         xx += widthOf(run.text, size, run.bold);
       }
       yy += lineH;
@@ -228,7 +228,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
         let xx = M.l + keyW;
         for (const run of line) {
           doc.font(run.bold ? 'bold' : 'regular').fontSize(8.4).fillColor(C.text);
-          doc.text(run.text, xx, yy, { lineBreak: false });
+          doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
           xx += widthOf(run.text, 8.4, run.bold);
         }
         yy += 12.5;
@@ -289,7 +289,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
           let xx = x + T_PADX;
           for (const run of line) {
             doc.font('bold').fontSize(T_SIZE).fillColor(C.navy);
-            doc.text(run.text, xx, yy, { lineBreak: false });
+            doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
             xx += widthOf(run.text, T_SIZE, true);
           }
           yy += T_LINE;
@@ -311,7 +311,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
           let xx = x + T_PADX;
           for (const run of line) {
             doc.font(run.bold ? 'bold' : 'regular').fontSize(T_SIZE).fillColor(C.text);
-            doc.text(run.text, xx, yy, { lineBreak: false });
+            doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
             xx += widthOf(run.text, T_SIZE, run.bold);
           }
           yy += T_LINE;
@@ -417,7 +417,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
         let xx = M.l + (CW - tw) / 2;
         for (const run of line) {
           doc.font(run.bold ? 'bold' : 'regular').fontSize(7.6).fillColor(C.muted);
-          doc.text(run.text, xx, y, { lineBreak: false });
+          doc.text(run.text, xx, y, { lineBreak: false, features: ['kern'] });
           xx += widthOf(run.text, 7.6, run.bold);
         }
         y += 10;
