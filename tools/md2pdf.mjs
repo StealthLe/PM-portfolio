@@ -22,8 +22,9 @@ const FONT_DIR = path.join(__dirname, 'node_modules', 'dejavu-fonts-ttf', 'ttf')
 function parseInline(text) {
   const runs = [];
   text.split('**').forEach((part, i) => {
-    if (part === '') return;
-    runs.push({ text: part, bold: i % 2 === 1 });
+    const clean = part.replace(/`/g, '');
+    if (clean === '') return;
+    runs.push({ text: clean, bold: i % 2 === 1 });
   });
   return runs;
 }
@@ -159,6 +160,15 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     return doc.widthOfString(text, { features: ['kern'] });
   }
 
+  function isLinkText(text) {
+    return /^(https?:\/\/|github\.com\/)/.test(text);
+  }
+
+  function linkHref(text) {
+    const clean = text.replace(/[;,.]+$/, '');
+    return clean.startsWith('http') ? clean : 'https://' + clean;
+  }
+
   function wrap(runs, maxWidth, size = BODY) {
     const words = [];
     for (const run of runs) {
@@ -195,8 +205,10 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     for (const line of lines) {
       let xx = x;
       for (const run of line) {
-        doc.font(run.bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
+        const link = isLinkText(run.text);
+        doc.font(run.bold ? 'bold' : 'regular').fontSize(size).fillColor(link ? C.blue : color);
         doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
+        if (link) doc.link(xx, yy - 1, widthOf(run.text, size, run.bold), size + 2, linkHref(run.text));
         xx += widthOf(run.text, size, run.bold);
       }
       yy += lineH;
@@ -310,8 +322,10 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
         for (const line of wrapped[r][c]) {
           let xx = x + T_PADX;
           for (const run of line) {
-            doc.font(run.bold ? 'bold' : 'regular').fontSize(T_SIZE).fillColor(C.text);
+            const link = isLinkText(run.text);
+            doc.font(run.bold ? 'bold' : 'regular').fontSize(T_SIZE).fillColor(link ? C.blue : C.text);
             doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
+            if (link) doc.link(xx, yy - 1, widthOf(run.text, T_SIZE, run.bold), T_SIZE + 2, linkHref(run.text));
             xx += widthOf(run.text, T_SIZE, run.bold);
           }
           yy += T_LINE;
