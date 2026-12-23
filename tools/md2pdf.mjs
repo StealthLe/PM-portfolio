@@ -131,6 +131,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     size: 'A4',
     margins: { left: M.l, right: M.r, top: 0, bottom: 44 },
     bufferPages: true,
+    pdfVersion: '1.7',
     info: { Title: title, Creator: 'PM-portfolio' },
   });
   const stream = fs.createWriteStream(pdfPath);
