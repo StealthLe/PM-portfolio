@@ -19,12 +19,27 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FONT_DIR = path.join(__dirname, 'node_modules', 'dejavu-fonts-ttf', 'ttf');
 
 // ---------- разметка ----------
+const URL_RE = /(https?:\/\/[^\s]+|github\.com\/[^\s]+)/g;
+
 function parseInline(text) {
   const runs = [];
   text.split('**').forEach((part, i) => {
     const clean = part.replace(/`/g, '');
     if (clean === '') return;
-    runs.push({ text: clean, bold: i % 2 === 1 });
+    const bold = i % 2 === 1;
+    let last = 0;
+    for (const m of clean.matchAll(URL_RE)) {
+      const start = m.index;
+      if (start > last) runs.push({ text: clean.slice(last, start), bold });
+      let url = m[0];
+      let trail = '';
+      const tm = url.match(/[;,.)]+$/);
+      if (tm) { trail = tm[0]; url = url.slice(0, -trail.length); }
+      runs.push({ text: url, bold, link: true });
+      if (trail) runs.push({ text: trail, bold });
+      last = start + m[0].length;
+    }
+    if (last < clean.length) runs.push({ text: clean.slice(last), bold });
   });
   return runs;
 }
@@ -174,7 +189,7 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     for (const run of runs) {
       for (const p of run.text.split(/(\s+)/)) {
         if (p === '') continue;
-        words.push({ text: p, bold: run.bold });
+        words.push({ text: p, bold: run.bold, link: run.link });
       }
     }
     const lines = [];
@@ -205,10 +220,14 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
     for (const line of lines) {
       let xx = x;
       for (const run of line) {
-        const link = isLinkText(run.text);
+        const link = !!run.link;
         doc.font(run.bold ? 'bold' : 'regular').fontSize(size).fillColor(link ? C.blue : color);
         doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
-        if (link) doc.link(xx, yy - 1, widthOf(run.text, size, run.bold), size + 2, linkHref(run.text));
+        if (link) {
+          const w = widthOf(run.text, size, run.bold);
+          doc.link(xx, yy - 1, w, size + 2, linkHref(run.text));
+          doc.moveTo(xx, yy + size + 0.5).lineTo(xx + w, yy + size + 0.5).strokeColor(C.blue).lineWidth(0.4).stroke();
+        }
         xx += widthOf(run.text, size, run.bold);
       }
       yy += lineH;
@@ -322,10 +341,14 @@ export function mdToPdf(mdPath, pdfPath, opts = {}) {
         for (const line of wrapped[r][c]) {
           let xx = x + T_PADX;
           for (const run of line) {
-            const link = isLinkText(run.text);
+            const link = !!run.link;
             doc.font(run.bold ? 'bold' : 'regular').fontSize(T_SIZE).fillColor(link ? C.blue : C.text);
             doc.text(run.text, xx, yy, { lineBreak: false, features: ['kern'] });
-            if (link) doc.link(xx, yy - 1, widthOf(run.text, T_SIZE, run.bold), T_SIZE + 2, linkHref(run.text));
+            if (link) {
+              const w = widthOf(run.text, T_SIZE, run.bold);
+              doc.link(xx, yy - 1, w, T_SIZE + 2, linkHref(run.text));
+              doc.moveTo(xx, yy + T_SIZE + 0.5).lineTo(xx + w, yy + T_SIZE + 0.5).strokeColor(C.blue).lineWidth(0.4).stroke();
+            }
             xx += widthOf(run.text, T_SIZE, run.bold);
           }
           yy += T_LINE;
