@@ -4,7 +4,7 @@
 
 **PM Focus Area:** AI Delivery Governance & Measurable Quality Gates
 
-**Статус:** кейс 1 собран; гейт-прогон/вердикт ожидается; гейт-вердикт кейс 1 = приёмка К4.
+**Статус:** кейс закрыт. MVP принят Иваном с задокументированными ограничениями; формальный гейт-PASS не заявляется (owner-слепая не проводилась, генерализация ограничена). Сет40 + мусор измерены чисто: 49.88/50 + 10/10, 0 criticals (v1.4, 24.12).
 
 ## Файлы
 
@@ -15,12 +15,14 @@
 
 ## Артефакты кейс 1
 
-- Репо: [StealthLe/case1-faq-bot](https://github.com/StealthLe/case1-faq-bot) — KB v0.2 (26 статей), `src/`, `eval/`, `docs/`, `logs/`.
+- Репо: [StealthLe/case1-faq-bot](https://github.com/StealthLe/case1-faq-bot) (`main`, v1.4 `df43184`) — KB v0.2 (26), `src/`, `eval/`, `docs/`, `logs/`, `demo/`.
 - KB v0.2: `kb/kb_v0.2.json`, заморозка 11.12.
-- Eval: `eval/rubric_v1.md`, `eval/run_protocol.md`.
+- Eval: `eval/rubric_v1.md` (двухуровневая), `run_protocol.md`, `run_eval.py`, `run_blind.py`, `scores_v1_4.json`.
+- Отчёт: `eval/reports/gate_report.md` + `summary_v1_4.json` (траектория v1.0→v1.4, по-ответные улики).
+- Прогон: `logs/run_v1_4.jsonl` (40+10), `logs/run_v1_3.jsonl`.
 - Документы: `docs/TZ_v0.1.md`, `docs/acceptance.md`.
-- Sample-run: `logs/sample_run.jsonl` — 3 демонстрационных запроса.
+- Демо/видео: `demo/` — демо-скрипт + транскрипт + видео ≤2 мин.
 
 ## Дисклеймер
 
-Банк анонимно; KB и процессные данные — синтетика; реальных банковских данных нет; гейт-прогон/вердикт ожидается; значения вносятся после прогона.
+Банк анонимно; KB и процессные данные — синтетика; реальных банковских данных нет. Значения — measured (v1.4, 24.12); формальный гейт-PASS не заявлен, owner-слепая не проводилась, генерализация ограничена (задокументировано в gate_report).
