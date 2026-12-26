@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+"""Сборка единого презентационного пакета из справок K1–K4 + матрицы компетенций.
+Обложка (H1) + секции (H2/H3, pagebreak) + страница ссылок → PM_portfolio_presentation.md.
+Запуск: python3 presentation/build_package.py (из корня PM-portfolio)."""
+import os, re
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+COVER = """---
+kicker: ПРЕЗЕНТАЦИОННЫЙ ПАКЕТ
+subtitle: Портфолио PM · 4 кейса + матрица компетенций
+---
+
+# Портфолио PM — презентационный пакет
+
+**Формат:** единый пакет для презентации · обложка + 4 кейса + матрица компетенций
+**Кейсы:** К1 операционная модель · К2 запуск бизнеса · К3 клиентопоток · К4 AI-delivery
+**Голос:** от первого лица (автор/PM); значения — measured, не self-report
+**Дисклеймер:** банк анонимно; процессные данные и KB — синтетика; К2 — реальный бизнес владельца
+
+## Содержание
+
+| Раздел | PM-фокус | Ключевой результат |
+|---|---|---|
+| К1 · Операционная модель отделения | Operational Excellence & Cost Optimization | 20→4 FTE; 40/63→топ-15 за 2 мес |
+| К2 · ФитАтлетик: запуск под ключ | Venture Launch & P&L ownership | запуск 3 мес / 2,8 млн ₽; прибыль со 2-го года |
+| К3 · Клиентопоток AS-IS→TO-BE | Process Reengineering & CX | 5 рычагов; эффект ~2–2,5 ч/день (сценарно) |
+| К4 · FAQ-бот «Заречный» | AI Delivery Governance | сет40 49.88/50; мусор 10/10; 0 criticals (MVP) |
+| Матрица PM-компетенций | все 4 направления | навыки + расшифровка + уровни L1–L3 |
+
+Пакет объединяет краткие справки по четырём кейсам и матрицу PM-компетенций. Каждый кейс: суть в одном предложении, ключевые цифры, PM-действия, результат/статус и расшифровка терминов. Уровни в матрице — ориентир по артефактам кейсов; финальная калибровка — за владельцем портфолио.
+"""
+
+CLOSING = """
+## Артефакты и ссылки
+
+- Портфолио: github.com/StealthLe/PM-portfolio — кейсы K1–K4, PM-рамки, presentation/.
+- Бот-репо К4: github.com/StealthLe/case1-faq-bot — src/, eval/, demo/ + видео ≤2 мин.
+- Презентационные справки: presentation/K1_brief.pdf … K4_brief.pdf.
+- Матрица компетенций: presentation/PM_skills_matrix.pdf.
+
+> Единый пакет: обложка + 4 справки + матрица + ссылки. Значения — measured; К4 формальный гейт-PASS не заявлен (owner-слепая не проводилась, генерализация ограничена); синтетика/реальность помечены в каждом кейсе.
+"""
+
+SECTIONS = ["K1_brief.md", "K2_brief.md", "K3_brief.md", "K4_brief.md", "PM_skills_matrix.md"]
+
+def strip_frontmatter(text):
+    lines = text.split("\n")
+    if lines and lines[0].strip() == "---":
+        j = 1
+        while j < len(lines) and lines[j].strip() != "---":
+            j += 1
+        lines = lines[j+1:]
+    return "\n".join(lines).strip()
+
+def demote(text):
+    out = []
+    for ln in text.split("\n"):
+        if ln.startswith("## "):
+            out.append("### " + ln[3:])
+        elif ln.startswith("# "):
+            out.append("## " + ln[2:])
+        else:
+            out.append(ln)
+    return "\n".join(out)
+
+parts = [COVER]
+for fn in SECTIONS:
+    body = demote(strip_frontmatter(open(os.path.join(HERE, fn), encoding="utf-8").read()))
+    parts.append("\n<!-- pagebreak -->\n\n" + body + "\n")
+parts.append("\n<!-- pagebreak -->\n" + CLOSING)
+result = "\n".join(parts)
+out = os.path.join(HERE, "PM_portfolio_presentation.md")
+open(out, "w", encoding="utf-8").write(result)
+print("собрано:", out, "|", len(result), "символов |", result.count("<!-- pagebreak -->"), "pagebreaks")
