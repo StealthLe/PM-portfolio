@@ -5,7 +5,7 @@
 | Кейс | Тема | PM Focus Area | Артефакты |
 |---|---|---|---|
 | [К1 · Реинжиниринг операционной модели отделения](cases/k1-operating-model/) | процессы · операционная модель · KPI · качество | Operational Excellence & Cost Optimization | 1-стр. PDF · пакет A1–A6 · PM-рамка |
-| [К2 · ФитАтлетик: запуск зала под ключ](cases/k2-gym-launch/) | малый бизнес · запуск · операционная модель | Venture Launch & Operations Setup / P&L ownership | Case PDF · PM-рамка |
+| [К2 · ФитАтлетик: запуск зала под ключ](cases/k2-gym-launch/) | малый бизнес · запуск · операционная модель | Venture Launch & Operations Setup / P&L ownership | Case PDF · PM-рамка · WBS/Gantt + CJM/stakeholder map (ретро-реконструкция) |
 | [К3 · Клиентопоток AS-IS → TO-BE](cases/k3-client-flow/) | BPMN · замеры · сценарный эффект | Process Reengineering & CX Improvement | Case01 PDF, 6 стр. · BPMN-схемы локально · PM-рамка |
 | [К4 · FAQ-бот банка «Заречный»](cases/k4-faq-bot/) | AI-продукт · гейт · измеримое качество | AI Delivery Governance & Measurable Quality Gates | Case PDF · PM-рамка |
 | [К5 · Управление годовым бюджетом поселения](cases/k5-public-budget/) | публичный бюджет · планирование→контроль · долг · МБТ | Public Financial Governance & Budget Control | Case PDF · PM-рамка · 5 CSV + реестр сверки R1–R8 |
